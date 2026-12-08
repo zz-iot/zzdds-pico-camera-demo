@@ -1,0 +1,7 @@
+/.zig-cache/
+/zig-out/
+/zig-pkg/
+/viewer/gen_py/
+__pycache__/
+*.pyc
+secrets.zig

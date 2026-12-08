@@ -1,0 +1,18 @@
+module zzdds_demo {
+    const unsigned long MAX_JPEG_BYTES = 49152;
+
+    enum ImageEncoding {
+        ENCODING_JPEG
+    };
+
+    @final
+    struct CameraFrame {
+        @key unsigned long camera_id;
+        unsigned long frame_seq;
+        unsigned long long timestamp_us;
+        unsigned short width;
+        unsigned short height;
+        ImageEncoding encoding;
+        sequence<octet, MAX_JPEG_BYTES> jpeg_data;
+    };
+};
