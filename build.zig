@@ -3,6 +3,13 @@ const microzig = @import("microzig");
 const zzdds_microzig = @import("zzdds_microzig");
 const MicroBuild = microzig.MicroBuild(.{ .rp2xxx = true });
 
+fn topicGenerator(b: *std.Build, dds: *std.Build.Dependency) *std.Build.Step.Run {
+    const gen = b.addRunArtifact(dds.artifact("zidl"));
+    gen.addArgs(&.{ "-b", "zig", "--plugin", "zzdds", "--plugin-path" });
+    gen.addPrefixedFileArg("zzdds=", dds.artifact("zidl-gen-zzdds").getEmittedBin());
+    return gen;
+}
+
 pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .ReleaseSmall });
     const host_target = b.standardTargetOptions(.{});
@@ -32,12 +39,12 @@ pub fn build(b: *std.Build) void {
         .optimize = .Debug,
         .@"constrained-profile" = true,
     });
-    const host_gen = b.addRunArtifact(host_dds.artifact("zidl"));
-    host_gen.addArgs(&.{ "-b", "zig", "--generate-zzdds-wrappers", "--no-typeobject-support", "--single-file", "-o" });
+    const host_gen = topicGenerator(b, host_dds);
+    host_gen.addArgs(&.{ "--no-typeobject-support", "--single-file", "-o" });
     const host_gen_dir = host_gen.addOutputDirectoryArg("host-camera-generated");
     host_gen.addFileArg(b.path("idl/camera_frame.idl"));
     const host_cam_types = b.createModule(.{
-        .root_source_file = host_gen_dir.path(b, "camera_frame.zig"),
+        .root_source_file = host_gen_dir.path(b, "camera_frame_zzdds.zig"),
         .target = host_target,
         .optimize = .Debug,
         .imports = &.{
@@ -142,12 +149,12 @@ pub fn build(b: *std.Build) void {
                 .{ .name = "net", .module = net },
             },
         });
-        const generate = b.addRunArtifact(dds.artifact("zidl"));
-        generate.addArgs(&.{ "-b", "zig", "--generate-zzdds-wrappers", "--no-typeobject-support", "--single-file", "-o" });
+        const generate = topicGenerator(b, dds);
+        generate.addArgs(&.{ "--no-typeobject-support", "--single-file", "-o" });
         const generated = generate.addOutputDirectoryArg("camera-generated");
         generate.addFileArg(b.path("idl/camera_frame.idl"));
         const types = b.createModule(.{
-            .root_source_file = generated.path(b, "camera_frame.zig"),
+            .root_source_file = generated.path(b, "camera_frame_zzdds.zig"),
             .target = pico_target,
             .optimize = optimize,
             .imports = &.{

@@ -29,7 +29,10 @@ if str(GEN_DIR) not in sys.path:
     sys.path.insert(0, str(GEN_DIR))
 
 from zzdds import DDS, ext  # noqa: E402
-from camera_frame import zzdds_demo  # noqa: E402
+from camera_frame_zzdds import (  # noqa: E402
+    zzdds_demo_CameraFrameDataReader as CameraFrameDataReader,
+    zzdds_demo_CameraFrameTypeSupport as CameraFrameTypeSupport,
+)
 import zidl_cdr  # noqa: E402
 
 
@@ -169,7 +172,7 @@ def main() -> int:
         print("FAIL: create_participant_ex failed", file=sys.stderr)
         return 1
 
-    if zzdds_demo.CameraFrameTypeSupport.register(dp, "zzdds_demo::CameraFrame") != DDS.RETCODE_OK:
+    if CameraFrameTypeSupport.register(dp, "zzdds_demo::CameraFrame") != DDS.RETCODE_OK:
         print("FAIL: register CameraFrameTypeSupport failed", file=sys.stderr)
         return 1
 
@@ -184,7 +187,7 @@ def main() -> int:
     if raw_reader is None:
         print("FAIL: create_datareader failed", file=sys.stderr)
         return 1
-    reader = zzdds_demo.CameraFrameDataReader(raw_reader)
+    reader = CameraFrameDataReader(raw_reader)
 
     hub = FrameHub()
     httpd: ThreadingHTTPServer | None = None
