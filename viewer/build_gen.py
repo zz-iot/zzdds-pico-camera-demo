@@ -9,22 +9,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ZZDDS_OUT = ROOT.parent / "zzdds" / "zig-out"
 ZIDL = ZZDDS_OUT / "bin" / "zidl"
+PLUGIN = ZZDDS_OUT / "bin" / "zidl-gen-zzdds"
 IDL = ROOT / "idl" / "camera_frame.idl"
 OUT_DIR = ROOT / "viewer" / "gen_py"
 
 
 def main() -> int:
-    if not ZIDL.exists():
+    if not ZIDL.is_file() or not PLUGIN.is_file():
         print(
-            f"FAIL: {ZIDL} not found. Build zzdds first with:\n"
+            f"FAIL: expected zidl and zidl-gen-zzdds in {ZIDL.parent}. Build zzdds first with:\n"
             f"  cd {ROOT.parent / 'zzdds'} && zig build -Dpython-binding=true",
             file=sys.stderr,
         )
         return 1
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    cmd = [str(ZIDL), "-b", "python", "--generate-zzdds-wrappers", "-o", str(OUT_DIR), str(IDL)]
+    cmd = [str(ZIDL), "-b", "python", "--plugin", "zzdds", "-o", str(OUT_DIR), str(IDL)]
     subprocess.run(cmd, check=True)
-    print(f"Generated {OUT_DIR / 'camera_frame.py'}")
+    print(f"Generated camera_frame.py and camera_frame_zzdds.py in {OUT_DIR}")
     return 0
 
 

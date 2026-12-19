@@ -121,8 +121,8 @@ module zzdds_demo {
 | **TypeObject discovery** | Disabled on firmware (`--no-typeobject-support`) | Host viewer matches by type name without remote `TypeObject` (verified in host smoke test) |
 | **RTPS `INFO_TS`** | Invalidated (`I=1`, no RTC on Pico) | `CameraFrame.timestamp_us` carries device-monotonic microseconds since boot |
 | **Key (`camera_id`)** | FNV-1a 32-bit hash of CYW43 6-byte MAC | Compact demo key (acknowledges theoretical 32-bit hash collision possibility) |
-| **Firmware codegen** | `zidl -b zig --generate-zzdds-wrappers --no-typeobject-support -o <out> idl/camera_frame.idl` | Pure Zig, zero `c_allocator` |
-| **Reference host viewer** | **Python** (`zzdds` built with `-Dpython-binding=true`) | Verified command (per `zzdds/examples/_common.py:114-124`): `zig-out/bin/zidl -b python --generate-zzdds-wrappers -o <gen_dir> idl/camera_frame.idl`; run with `PYTHONPATH=<zzdds>/zig-out/python:<gen_dir>` and `LD_LIBRARY_PATH=<zzdds>/zig-out/lib`. Must pass a host Zig-pub (`--no-typeobject-support`) → Python-sub typed smoke test **before** M3 depends on it. |
+| **Firmware codegen** | `zidl -b zig --plugin zzdds --no-typeobject-support -o <out> idl/camera_frame.idl` | Pure Zig, zero `c_allocator` |
+| **Reference host viewer** | **Python** (`zzdds` built with `-Dpython-binding=true`) | Viewer generation command: `zig-out/bin/zidl -b python --plugin zzdds -o <gen_dir> idl/camera_frame.idl`; run with `PYTHONPATH=<zzdds>/zig-out/python:<gen_dir>` and `LD_LIBRARY_PATH=<zzdds>/zig-out/lib`. Must pass a host Zig-pub (`--no-typeobject-support`) → Python-sub typed smoke test **before** M3 depends on it. |
 
 ---
 
